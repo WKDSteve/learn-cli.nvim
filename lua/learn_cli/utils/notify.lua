@@ -10,22 +10,22 @@ local M = {}
 
 ---@param msg string
 function M.info(msg)
-	notifier.info(msg)
+  notifier.info(msg)
 end
 
 ---@param msg string
 function M.success(msg)
-	notifier.info("✅ " .. msg)
+  notifier.info("✅ " .. msg)
 end
 
 ---@param msg string
 function M.warn(msg)
-	notifier.warn("⚠️  " .. msg)
+  notifier.warn("⚠️  " .. msg)
 end
 
 ---@param msg string
 function M.error(msg)
-	notifier.error("❌ " .. msg)
+  notifier.error("❌ " .. msg)
 end
 
 return M
