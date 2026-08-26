@@ -1,38 +1,50 @@
 ---@module 'learn_cli.user_actions.keymaps'
----@brief Keymap setup for learn_cli.nvim
+---@brief The global keymaps, declared as named actions.
+---
+--- Declared through `lib.nvim.bindings.keymap`'s registry, so each is an
+--- individually overridable value: `keymaps = { next_exercise = "<leader>xn" }`
+--- moves one, `= false` drops one, and a wrong *name* is reported instead of
+--- silently binding nothing.
+---
+--- The dashboard's own keys (`q`, `n`, `p` inside its window) are not declared
+--- here: they are buffer-local to a window this plugin opened and are bound
+--- with it, which is lifecycle management rather than a preset a user rebinds.
 
 local M = {}
 
---- Setup keymaps from config
----@param keymaps table<string, string>
----@return nil
+--- Declare and bind the global keymaps.
+---@param keymaps table<string, string>|false|nil
+---@return Lib.Keymap.Registered[]|nil
 function M.setup(keymaps)
-  if type(keymaps) ~= 'table' then
-    return
-  end
+	if keymaps ~= false and type(keymaps) ~= "table" then
+		return
+	end
 
-  local opts = { noremap = true, silent = true }
+	---@type Lib.Keymap.Spec
+	local spec = {
+		order = { "toggle_dashboard", "next_exercise", "prev_exercise" },
+		actions = {
+			toggle_dashboard = {
+				default = "<leader>ld",
+				rhs = function()
+					require("learn_cli.ui.dashboard").toggle()
+				end,
+				desc = "toggle the dashboard",
+			},
+			next_exercise = {
+				default = "<leader>ln",
+				rhs = "<Cmd>LearnCLINext<CR>",
+				desc = "next exercise",
+			},
+			prev_exercise = {
+				default = "<leader>lp",
+				rhs = "<Cmd>LearnCLIPrev<CR>",
+				desc = "previous exercise",
+			},
+		},
+	}
 
-  -- Toggle dashboard
-  if keymaps.toggle_dashboard then
-    vim.keymap.set('n', keymaps.toggle_dashboard, function()
-      require('learn_cli.ui.dashboard').toggle()
-    end, vim.tbl_extend('force', opts, { desc = 'Toggle Learn CLI dashboard' }))
-  end
-
-  -- Next exercise
-  if keymaps.next_exercise then
-    vim.keymap.set('n', keymaps.next_exercise, function()
-      vim.cmd('LearnCLINext')
-    end, vim.tbl_extend('force', opts, { desc = 'Next exercise' }))
-  end
-
-  -- Previous exercise
-  if keymaps.prev_exercise then
-    vim.keymap.set('n', keymaps.prev_exercise, function()
-      vim.cmd('LearnCLIPrev')
-    end, vim.tbl_extend('force', opts, { desc = 'Previous exercise' }))
-  end
+	return require("lib.nvim.bindings.keymap").register("learn-cli", spec, keymaps)
 end
 
 return M

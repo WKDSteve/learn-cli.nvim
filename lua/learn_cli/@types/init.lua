@@ -313,8 +313,6 @@
 -- #####################################################################
 -- state/init.lua
 
-
-
 ---@class LearnCLI.ExerciseData
 --- Unique exercise identifier within the day
 ---@field id integer
@@ -376,7 +374,6 @@
 
 -- #####################################################################
 -- ui/dashboard/init.lua
-
 
 -- #####################################################################
 -- loader.lua (internal)
