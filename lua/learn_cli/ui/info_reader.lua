@@ -13,8 +13,8 @@ function M.show(content, callback)
   local surf = require("lib.nvim.ui.kit").viewer({
     lines = vim.split(content, "\n"),
     title = " Info Unit - Press <q> to continue ",
-    width = math.floor(vim.o.columns * 0.9),
-    height = math.floor(vim.o.lines * 0.9),
+    width = 0.9,
+    height = 0.9,
     filetype = "markdown",
   })
   if not surf then
