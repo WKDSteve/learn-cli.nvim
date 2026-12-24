@@ -147,6 +147,7 @@ Current Exercise: %d/%d
         vim.log.levels.INFO,
         { title = 'Learn CLI' }
       )
+      require('learn_cli.ui.dashboard').refresh()
     else
       vim.notify(
         string.format('Failed to create cycle: %s', err or 'unknown error'),

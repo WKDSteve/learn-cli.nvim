@@ -252,6 +252,13 @@ function M.create_cycle_template(opts)
     end
   end
 
+  -- setup() found no exercises when this is the first cycle: load them now,
+  -- otherwise the dashboard stays empty until Neovim is restarted.
+  local state = require('learn_cli.state')
+  if state.get_progress().total_exercises == 0 then
+    state.init()
+  end
+
   return true
 end
 
