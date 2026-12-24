@@ -111,7 +111,7 @@ Current Exercise: %d/%d
   -- Create cycle template
   vim.api.nvim_create_user_command('LearnCLICreateCycle', function(cmd_opts)
     -- The name is the first word, the path is all the rest: it may contain
-    -- spaces (written plainly or as `\\ `), and a space typed after the name
+    -- spaces (written plainly or as `\ `), and a space typed after the name
     -- alone is no path.
     local cycle_name, rest = (cmd_opts.args or ''):match('^%s*(%S*)%s*(.-)%s*$')
     local custom_path = rest ~= '' and rest:gsub('\\ ', ' ') or nil

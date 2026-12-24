@@ -26,6 +26,37 @@ local function safe_read_file(filepath)
   return content
 end
 
+--- Read the value behind `key:`: one quoted or plain YAML scalar, with the
+--- comment behind it removed. Text that is no valid quoted scalar is kept as
+--- it is written.
+---@param raw string
+---@return string
+local function parse_scalar(raw)
+  raw = vim.trim(raw)
+  local quote = raw:sub(1, 1)
+  if quote == '"' or quote == "'" then
+    local out, i = {}, 2
+    while i <= #raw do
+      local c, two = raw:sub(i, i), raw:sub(i, i + 1)
+      if (quote == '"' and (two == '\\"' or two == '\\\\')) or (quote == "'" and two == "''") then
+        out[#out + 1] = two:sub(2)
+        i = i + 2
+      elseif c == quote then
+        local rest = raw:sub(i + 1)
+        if rest == '' or rest:match('^%s+#') then
+          return table.concat(out)
+        end
+        return raw
+      else
+        out[#out + 1] = c
+        i = i + 1
+      end
+    end
+    return raw
+  end
+  return (raw:gsub('^#.*$', ''):gsub('%s+#.*$', ''))
+end
+
 --- Parse YAML content (simple implementation)
 ---@param content string YAML content
 ---@return table? parsed Parsed data or nil if failed
@@ -40,8 +71,7 @@ local function parse_yaml(content)
       -- Parse key: value
       local key, value = line:match('^([%w_]+):%s*(.*)$')
       if key and value then
-        -- Remove quotes
-        value = value:gsub('^["\']', ''):gsub('["\']$', '')
+        value = parse_scalar(value)
 
         -- Try to convert to number
         local num = tonumber(value)
@@ -115,8 +145,7 @@ function M.load_exercises(cycle_name, iteration, day)
         -- Parse exercise fields
         local key, value = line:match('^%s*([%w_]+):%s*(.*)$')
         if key and value then
-          value = value:gsub('^["\']', ''):gsub('["\']$', '')
-          current_ex[key] = value
+          current_ex[key] = parse_scalar(value)
         end
       end
     end
