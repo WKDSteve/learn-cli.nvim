@@ -131,21 +131,28 @@ function M.load_exercises(cycle_name, iteration, day)
   -- Simple exercise parsing
   local exercises = {}
   local current_ex = nil
+  local item_indent = nil -- of the first exercise's `-`; a deeper `-` is a list inside an exercise
 
   for line in content:gmatch('[^\r\n]+') do
     -- Skip comments
     if not line:match('^%s*#') and not line:match('^%s*$') then
-      -- New exercise
-      if line:match('^%s*-%s*id:') then
+      -- New exercise; `id` is usually the first key, but any key may be
+      local indent, first_key, first_value = line:match('^(%s*)%-%s+([%w_]+):%s*(.*)$')
+      if line:match('^%s*-%s*id:') or (first_key and #indent == (item_indent or #indent)) then
         if current_ex then
           table.insert(exercises, current_ex)
         end
-        current_ex = { id = tonumber(line:match('id:%s*(%d+)')) }
+        current_ex = { id = tonumber(line:match('^%s*-%s*id:%s*(%d+)')) }
+        item_indent = item_indent or #line:match('^%s*')
+        if first_key and first_key ~= 'id' then
+          current_ex[first_key] = parse_scalar(first_value)
+        end
       elseif current_ex then
         -- Parse exercise fields
         local key, value = line:match('^%s*([%w_]+):%s*(.*)$')
         if key and value then
-          current_ex[key] = parse_scalar(value)
+          value = parse_scalar(value)
+          current_ex[key] = key == 'id' and tonumber(value) or value
         end
       end
     end
