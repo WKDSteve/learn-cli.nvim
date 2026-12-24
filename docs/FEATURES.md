@@ -3,7 +3,7 @@
 `learn-cli.nvim` is a small dashboard-driven layer for working through
 hand-authored CLI exercise cycles stored as YAML/Markdown on disk. This
 covers what's actually wired up through `setup()` — the source tree also
-contains a larger, unwired scoring/exercise-runner/validator subsystem
+contains a larger, unwired scoring/exercise-runner subsystem
 (`lua/learn_cli/core/`, `lua/learn_cli/data/persistence.lua`,
 `lua/learn_cli/ui/exercise_view.lua`) that no command or keymap currently
 reaches; see `docs/padagogical-concept.md` for where that's headed.

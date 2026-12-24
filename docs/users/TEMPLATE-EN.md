@@ -1020,7 +1020,6 @@ learn-cli.nvim/
 │   ├── learn_cli/
 │   │   ├── core/
 │   │   │   ├── exercise_runner.lua
-│   │   │   ├── validator.lua
 │   │   │   ├── scoring.lua
 │   │   ├── state/
 │   │   │   ├── progress.lua
