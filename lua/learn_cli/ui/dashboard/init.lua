@@ -34,6 +34,9 @@ validate_handles = function()
       win = nil
     end
   end
+
+  -- The window may have been closed by `:q` or `<C-w>c` instead of M.close().
+  is_open = win ~= nil
 end
 
 --- Generate dashboard content
