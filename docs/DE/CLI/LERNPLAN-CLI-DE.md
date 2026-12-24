@@ -67,7 +67,7 @@ geschätzte_gesamtdauer: "108min" # 2 Zyklen × 3 Wiederholungen × 6 Tage × 15
 voraussetzungen:
   technisch:
     - "Installiertes Terminal (Bash/Zsh)"
-    - "Neovim >= 0.9.0"
+    - "Neovim >= 0.11.0"
     - "Grundlegende Tastatur-Kenntnisse"
   wissen:
     - "Was ist ein Terminal"

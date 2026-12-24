@@ -120,7 +120,7 @@ Following the architecture guidelines from `Arch&Coding-Regeln.md`:
 
 ### Prerequisites
 
-- Neovim 0.9.0+
+- Neovim 0.11.0+
 - Lua 5.1 or LuaJIT
 - Git
 

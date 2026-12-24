@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [ ] AI-powered hint generation
 - [ ] Real-time collaboration (pair learning)
 
+### Changed
+
+- The documentation names Neovim 0.11 as the minimum version, the one the required lib.nvim needs (was 0.9)
+
 ## [0.1.0] - 2024-12-24
 
 ### Added
