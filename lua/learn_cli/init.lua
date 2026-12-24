@@ -52,8 +52,6 @@ Or configure exercises_path:
       require('learn_cli.ui.dashboard').open()
     end, 100)
   end
-
-  vim.notify('Learn CLI loaded', vim.log.levels.INFO, { title = 'Learn CLI' })
 end
 
 --- Get current progress (for integrations)
