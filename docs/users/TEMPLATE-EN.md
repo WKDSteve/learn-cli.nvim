@@ -67,7 +67,7 @@ estimated_total_duration: "108min" # 2 cycles × 3 iterations × 6 days × 15min
 prerequisites:
   technical:
     - "Installed terminal (Bash/Zsh)"
-    - "Neovim >= 0.9.0"
+    - "Neovim >= 0.11.0"
     - "Basic keyboard skills"
   knowledge:
     - "What is a terminal"
