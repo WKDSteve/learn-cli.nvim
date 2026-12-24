@@ -97,8 +97,9 @@ generate_content = function()
     table.insert(lines, '│ Description:                                            │')
 
     local desc = exercise.description or 'No description'
-    for i = 1, #desc, 50 do
-      local chunk = desc:sub(i, i + 49)
+    -- Cut between characters: half of an umlaut would be shown as `<c3>`.
+    for i = 0, vim.fn.strchars(desc) - 1, 50 do
+      local chunk = vim.fn.strcharpart(desc, i, 50)
       table.insert(lines, string.format('│   %-52s │', chunk))
     end
 
