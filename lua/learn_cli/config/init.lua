@@ -11,7 +11,7 @@ M.exercises_path = vim.fn.stdpath('config') .. '/exercises'
 M.auto_open_dashboard = false
 M.notify_level = vim.log.levels.INFO
 
----@type table<string, string>
+---@type table<string, string|false>|false
 M.keymaps = {
   next_exercise = '<leader>ln',
   prev_exercise = '<leader>lp',
@@ -54,9 +54,11 @@ function M.setup(user_config)
     M.notify_level = user_config.notify_level
   end
 
-  if user_config.keymaps then
+  if user_config.keymaps == false then
+    M.keymaps = false -- no global keymaps, see user_actions/keymaps.lua
+  elseif user_config.keymaps then
     if type(user_config.keymaps) == 'table' then
-      M.keymaps = vim.tbl_extend('force', M.keymaps, user_config.keymaps)
+      M.keymaps = vim.tbl_extend('force', M.keymaps or {}, user_config.keymaps)
     end
   end
 
