@@ -12,6 +12,7 @@ local M = {}
 
 -- Dependencies
 local config = require('learn_cli.config')
+local create_exclusive = require('lib.nvim.fs.create_exclusive')
 
 -- Forward declarations
 local ensure_dir
@@ -38,7 +39,9 @@ ensure_dir = function(path)
   return true
 end
 
---- Write content to file
+--- Write content to a new file. A file that is already there is kept as it
+--- is: running the generator again only adds what is missing, it never
+--- replaces the exercises and notes a user has written in the meantime.
 ---@param filepath string
 ---@param content string
 ---@return boolean success
@@ -51,7 +54,11 @@ write_file = function(filepath, content)
     return false, 'Invalid content'
   end
 
-  return require('lib.nvim.fs.write.to_file')(filepath, content)
+  local ok, err = create_exclusive(filepath, content)
+  if not ok and not create_exclusive.is_exists(err) then
+    return false, err
+  end
+  return true
 end
 
 --- Generate metadata.yaml content
