@@ -15,7 +15,6 @@ lua/learn_cli/
 ├── core/
 │   ├── cycle_manager.lua      -- Cycles laden und verwalten
 │   ├── exercise_runner.lua    -- Exercises ausführen
-│   ├── validator.lua          -- Lösungen validieren
 │   └── scorer.lua             -- Punkteberechnung
 ├── state/
 │   ├── progress.lua           -- Fortschritt speichern
@@ -332,6 +331,8 @@ return ExerciseRunner
 
 -- ============================================================================
 -- VALIDATOR
+-- Nicht im Plugin: ein Befehl aus einer Übungsdatei darf erst laufen,
+-- nachdem der Nutzer ihn gesehen und bestätigt hat. Diese Skizze tut das nicht.
 -- ============================================================================
 
 ---@module 'learn_cli.core.validator'

@@ -441,7 +441,6 @@ cd ~/.config/nvim/lua/learn_cli
 # Core Module
 touch core/cycle_manager.lua
 touch core/exercise_runner.lua
-touch core/validator.lua
 touch core/scorer.lua
 
 # State Module

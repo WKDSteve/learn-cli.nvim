@@ -370,6 +370,9 @@ nvim exercises/cycles/cycle_01/iteration_1/day_01/ex_01.yaml
 
 ### Automatisiert testen (empfohlen)
 
+> Hinweis: `learn_cli.core.validator` gibt es im Plugin nicht (entfernt: es gab Befehle aus Übungsdateien ungefragt
+> an die Shell). Ein neuer Validator muss jeden Befehl vor dem Ausführen zeigen und bestätigen lassen.
+
 **Datei**: `tests/exercises/test_cycle_01.lua`
 
 ```lua
