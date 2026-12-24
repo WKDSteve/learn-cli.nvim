@@ -33,4 +33,22 @@ return function(H)
     "1=A 2=B",
     "other lists are no exercises"
   )
+
+  -- a list of maps under another top-level key holds no exercises either, at whatever indentation
+  eq(load({ "topics:", "  - name: grep", "exercises:", "  - id: 1", "    title: A" }), "1=A", "a list before them")
+  eq(
+    load({
+      "exercises:",
+      "  - id: 1",
+      "    title: A",
+      "references:",
+      "  - https://example.org",
+      "  - id: 9",
+      "    title: B",
+    }),
+    "1=A",
+    "a list after them"
+  )
+  eq(load({ "- title: A", "  id: 1" }), "1=A", "a bare list without the `exercises` key")
+  eq(load({ "exercises: 1", "tasks:", "  - id: 1", "    title: A" }), "1=A", "a count is not that key")
 end

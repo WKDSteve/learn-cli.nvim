@@ -132,10 +132,19 @@ function M.load_exercises(cycle_name, iteration, day)
   local exercises = {}
   local current_ex = nil
   local item_indent = nil -- of the first exercise's `-`; a deeper `-` is a list inside an exercise
+  -- With a top-level `exercises:` key only its block is read: a list under another key holds no exercises.
+  -- (`exercises: 3` with a value is a count, not the key of a list.)
+  local has_section = ('\n' .. content):find('\nexercises:[ \t]*[\r\n#]') ~= nil
+  local in_section = not has_section
 
   for line in content:gmatch('[^\r\n]+') do
+    local top_key = line:match('^([^%s#%-][^:]*):')
+    if has_section and top_key then
+      in_section = top_key == 'exercises'
+    end
+
     -- Skip comments
-    if not line:match('^%s*#') and not line:match('^%s*$') then
+    if in_section and not line:match('^%s*#') and not line:match('^%s*$') then
       -- New exercise; `id` is usually the first key, but any key may be
       local indent, first_key, first_value = line:match('^(%s*)%-%s+([%w_]+):%s*(.*)$')
       if line:match('^%s*-%s*id:') or (first_key and #indent == (item_indent or #indent)) then
