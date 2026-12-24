@@ -191,8 +191,9 @@ function M.load_info_files(cycle_name, iteration, day)
 
     if content then
       info_files[suffix] = content
-    else
-      -- Log warning but don't fail
+    elseif type(config.notify_level) == 'number' and config.notify_level <= vim.log.levels.DEBUG then
+      -- Not an error: a day has up to four info files. (vim.notify itself
+      -- shows a DEBUG message like any other.)
       vim.notify(
         string.format('Info file not found: info_%s.md (Day %d)', suffix, day),
         vim.log.levels.DEBUG,
