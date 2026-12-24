@@ -5,19 +5,25 @@ local M = {}
 
 --- Hauptvalidierung
 ---@param validation table Validation configuration
----@param working_dir string Working directory path
+---@param working_dir string Working directory path; "~" und "$VAR" werden einmal aufgelöst, wenn es den Ordner so nicht gibt
 ---@return table result {success: boolean, errors: string[]}
 function M.validate(validation, working_dir)
-  local old_dir = vim.fn.getcwd()
+  local old_dir = vim.uv.cwd()
 
-  -- Wechsle in Working Directory
-  local ok = pcall(function() vim.cmd("cd " .. working_dir) end)
-  if not ok then
+  -- Wechsle in Working Directory. Nicht `:cd`: das setzt für einen Ordner, der wirklich "$NAME" heißt, den Wert der
+  -- Variablen ein, und die Prüfung liefe in einem anderen Ordner.
+  if vim.fn.isdirectory(working_dir) == 0 then
+    working_dir = vim.fs.normalize(working_dir)
+  end
+  if not old_dir or not vim.uv.chdir(working_dir) then
     return {
       success = false,
       errors = {"Konnte nicht in Working Directory wechseln"}
     }
   end
+
+  -- Die Teilprüfungen (`checks`) bekommen den fertigen Pfad
+  working_dir = vim.uv.cwd() or working_dir
 
   local result = {
     success = true,
@@ -102,7 +108,7 @@ function M.validate(validation, working_dir)
   end
 
   -- Zurück zum Original Directory
-  vim.cmd("cd " .. old_dir)
+  vim.uv.chdir(old_dir)
 
   return result
 end
