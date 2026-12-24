@@ -199,7 +199,8 @@ function M.create_cycle_template(opts)
 
   local iterations = opts.iterations or 3
   local days_per_iteration = opts.days_per_iteration or 7
-  local base_path = opts.path or config.exercises_path
+  -- A path typed by the user may start with `~`, which mkdir takes literally.
+  local base_path = vim.fs.normalize(opts.path or config.exercises_path, { expand_env = false })
 
   -- Create cycle directory
   local cycle_path = base_path .. '/cycles/' .. opts.cycle_name
