@@ -39,7 +39,8 @@ function M.setup(user_config)
   -- Merge user config
   if user_config.exercises_path then
     if type(user_config.exercises_path) == 'string' then
-      M.exercises_path = user_config.exercises_path
+      -- `~` is expanded here: neither isdirectory() nor io.open() does it.
+      M.exercises_path = vim.fs.normalize(user_config.exercises_path, { expand_env = false })
     end
   end
 
