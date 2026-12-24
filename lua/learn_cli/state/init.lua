@@ -167,13 +167,9 @@ function M.get_current_exercise()
     return nil
   end
 
-  for _, ex in ipairs(exercises) do
-    if ex.id == current_exercise then
-      return ex
-    end
-  end
-
-  return nil
+  -- `current_exercise` counts positions (next_exercise() goes up to
+  -- #exercises); the ids in the file are the user's and may have gaps.
+  return exercises[current_exercise]
 end
 
 --- Get info content by suffix
