@@ -126,10 +126,12 @@ function M.setup_keymaps()
 
   local opts = {buffer = M.buf, noremap = true, silent = true}
 
-  -- Refresh
-  vim.keymap.set("n", "r", function()
-    M.render()
-  end, opts)
+  local refresh = require("learn_cli.config").exercise_keys.refresh
+  if refresh then
+    vim.keymap.set("n", refresh, function()
+      M.render()
+    end, opts)
+  end
 end
 
 --- Zeigt Errors

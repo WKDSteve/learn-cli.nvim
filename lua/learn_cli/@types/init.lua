@@ -104,6 +104,12 @@
 --- Custom keymaps for plugin actions.
 --- Each field maps to a specific plugin command.
 ---@field keymaps? table<string, string>
+---
+--- Keys inside the dashboard: `close`, `next_exercise`, `prev_exercise`.
+---@field dashboard_keys? table<string, string|false>|false
+---
+--- Keys inside the exercise view: `refresh`.
+---@field exercise_keys? table<string, string|false>|false
 
 ---@class LearnCLI.UIConfig
 ---@field dashboard LearnCLI.DashboardConfig Dashboard settings

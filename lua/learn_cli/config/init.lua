@@ -18,6 +18,55 @@ M.keymaps = {
   toggle_dashboard = '<leader>ld',
 }
 
+--- The keys inside the plugin's own windows (buffer-local). `false` leaves a key unbound.
+local window_defaults = {
+  dashboard_keys = { close = 'q', next_exercise = 'n', prev_exercise = 'p' },
+  exercise_keys = { refresh = 'r' },
+}
+
+---@type table<string, string|false>
+M.dashboard_keys = vim.deepcopy(window_defaults.dashboard_keys)
+---@type table<string, string|false>
+M.exercise_keys = vim.deepcopy(window_defaults.exercise_keys)
+
+--- Apply `dashboard_keys` / `exercise_keys`: a string moves a key, `false` drops it (or all of them).
+--- An unknown name or a value that is no key is reported and leaves the default.
+---@param option 'dashboard_keys'|'exercise_keys'
+---@param user any
+---@return nil
+local function set_window_keys(option, user)
+  if user == nil then
+    return
+  end
+
+  local function warn(msg)
+    vim.notify(msg, vim.log.levels.WARN, { title = 'Learn CLI' })
+  end
+
+  local defaults = window_defaults[option]
+  local keys = vim.deepcopy(defaults)
+
+  if user == false then
+    for name in pairs(keys) do
+      keys[name] = false
+    end
+  elseif type(user) == 'table' then
+    for name, lhs in pairs(user) do
+      if defaults[name] == nil then
+        warn(string.format('%s: unknown name "%s"', option, tostring(name)))
+      elseif lhs == false or (type(lhs) == 'string' and lhs ~= '') then
+        keys[name] = lhs
+      else
+        warn(string.format('%s.%s must be a key or false', option, name))
+      end
+    end
+  else
+    warn(option .. ' must be a table or false')
+  end
+
+  M[option] = keys
+end
+
 --- Setup configuration with user options
 ---@param user_config? LearnCLI.UserConfig
 ---@return nil
@@ -61,6 +110,9 @@ function M.setup(user_config)
       M.keymaps = vim.tbl_extend('force', M.keymaps or {}, user_config.keymaps)
     end
   end
+
+  set_window_keys('dashboard_keys', user_config.dashboard_keys)
+  set_window_keys('exercise_keys', user_config.exercise_keys)
 
   -- Validate exercises path
   if vim.fn.isdirectory(M.exercises_path) == 0 then

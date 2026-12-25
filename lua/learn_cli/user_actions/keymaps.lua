@@ -6,9 +6,9 @@
 --- moves one, `= false` drops one, and a wrong *name* is reported instead of
 --- silently binding nothing.
 ---
---- The dashboard's own keys (`q`, `n`, `p` inside its window) are not declared
---- here: they are buffer-local to a window this plugin opened and are bound
---- with it, which is lifecycle management rather than a preset a user rebinds.
+--- The keys inside the plugin's own windows are not declared here: they are
+--- buffer-local and bound with the window. `dashboard_keys` and `exercise_keys`
+--- in `setup()` set them (see `learn_cli.config`).
 
 local M = {}
 

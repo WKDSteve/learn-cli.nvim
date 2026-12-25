@@ -103,6 +103,18 @@ require('learn_cli').setup({
     prev_exercise = '<leader>lp',
     toggle_dashboard = '<leader>ld',
   },
+
+  -- Keys inside the dashboard window
+  dashboard_keys = {
+    close = 'q',
+    next_exercise = 'n',
+    prev_exercise = 'p',
+  },
+
+  -- Keys inside the exercise view (not reachable by a command yet)
+  exercise_keys = {
+    refresh = 'r',
+  },
 })
 ```
 
@@ -128,6 +140,10 @@ See the [Usage Guide](docs/users/USAGE-GUIDE.md) for the generated file structur
 - `<leader>lp` - Previous exercise
 
 All three are configurable via `keymaps` in `setup()`.
+
+Inside the dashboard, `q` closes it and `n` / `p` step through the exercises.
+`dashboard_keys` moves these keys; `false` for one name (or for the whole table)
+leaves it unbound.
 
 ## 📚 Creating Custom Exercises
 

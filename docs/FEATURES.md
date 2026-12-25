@@ -13,12 +13,13 @@ reaches; see `docs/padagogical-concept.md` for where that's headed.
 A centered floating window (`:LearnCLIDashboard` or the `toggle_dashboard`
 keymap) showing the active cycle's name/description/difficulty, a day
 progress bar, the current exercise's title/command/description, and a
-static keybindings cheat-sheet. `q` closes it; `n`/`p` step to the
-next/previous exercise and refresh the view in place.
+keybindings cheat-sheet showing the configured keys. `q` closes it; `n`/`p`
+step to the next/previous exercise and refresh the view in place.
 
 - **Module:** `ui/dashboard/init.lua` (`open`, `close`, `toggle`, `refresh`)
 - **Usercmds:** `:LearnCLIDashboard`
-- **Keymaps:** `toggle_dashboard` (default `<leader>ld`)
+- **Keymaps:** `toggle_dashboard` (default `<leader>ld`); inside the window
+  `dashboard_keys` (`close`, `next_exercise`, `prev_exercise`)
 - **Config:** `opts.auto_open_dashboard` (default `false`) — opens the
   dashboard automatically ~100ms after `setup()`
 
