@@ -5,6 +5,7 @@ local M = {}
 
 -- Forward declarations
 local validate_handles
+local keybinding_lines
 local generate_content
 local create_buffer
 local create_window
@@ -37,6 +38,33 @@ validate_handles = function()
 
   -- The window may have been closed by `:q` or `<C-w>c` instead of M.close().
   is_open = win ~= nil
+end
+
+--- The cheat-sheet rows: the keys as configured, a dropped key has no row.
+---@return string[]
+keybinding_lines = function()
+  local config = require('learn_cli.config')
+  local global = type(config.keymaps) == 'table' and config.keymaps or {}
+
+  local rows = {
+    { config.dashboard_keys.close, 'Close dashboard' },
+    { config.dashboard_keys.next_exercise, 'Next exercise' },
+    { config.dashboard_keys.prev_exercise, 'Previous exercise' },
+    { global.toggle_dashboard, 'Toggle dashboard' },
+    { ':LearnCLIInfo', 'Show cycle info' },
+    { ':LearnCLIReset', 'Reset progress' },
+  }
+
+  local lines = {}
+  for _, row in ipairs(rows) do
+    local key, desc = row[1], row[2]
+    if type(key) == 'string' then
+      -- Padded by display width: a key may be longer than the column.
+      local head = ' ' .. key .. string.rep(' ', math.max(1, 14 - vim.fn.strdisplaywidth(key))) .. '- ' .. desc
+      lines[#lines + 1] = '│' .. head .. string.rep(' ', math.max(0, 57 - vim.fn.strdisplaywidth(head))) .. '│'
+    end
+  end
+  return lines
 end
 
 --- Generate dashboard content
@@ -114,12 +142,7 @@ generate_content = function()
 
   table.insert(lines, '')
   table.insert(lines, '┌─ Keybindings ───────────────────────────────────────────┐')
-  table.insert(lines, '│ q         - Close dashboard                             │')
-  table.insert(lines, '│ n         - Next exercise                               │')
-  table.insert(lines, '│ p         - Previous exercise                           │')
-  table.insert(lines, '│ <leader>ld - Toggle dashboard                            │')
-  table.insert(lines, '│ :LearnCLIInfo    - Show cycle info                      │')
-  table.insert(lines, '│ :LearnCLIReset   - Reset progress                       │')
+  vim.list_extend(lines, keybinding_lines())
   table.insert(lines, '└─────────────────────────────────────────────────────────┘')
 
   return lines
@@ -138,13 +161,17 @@ create_buffer = function()
 
   -- Buffer-local keymaps
   local opts = { noremap = true, silent = true, buffer = b }
-  vim.keymap.set('n', 'q', function() M.close() end, opts)
-  vim.keymap.set('n', 'n', function()
-    vim.cmd('LearnCLINext')
-  end, opts)
-  vim.keymap.set('n', 'p', function()
-    vim.cmd('LearnCLIPrev')
-  end, opts)
+  local keys = require('learn_cli.config').dashboard_keys
+  local actions = {
+    close = function() M.close() end,
+    next_exercise = function() vim.cmd('LearnCLINext') end,
+    prev_exercise = function() vim.cmd('LearnCLIPrev') end,
+  }
+  for name, rhs in pairs(actions) do
+    if keys[name] then
+      vim.keymap.set('n', keys[name], rhs, opts)
+    end
+  end
 
   return b
 end

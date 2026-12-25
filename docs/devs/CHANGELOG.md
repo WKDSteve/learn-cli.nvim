@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `dashboard_keys` and `exercise_keys` in `setup()` set the keys inside the
+  dashboard and the exercise view; `false` leaves a key unbound.
+
 ### Planned Features
 
 - [ ] Exercise view with integrated terminal
