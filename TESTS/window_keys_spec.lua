@@ -74,7 +74,7 @@ return function(H)
   said = setup({ dashboard_keys = { close = "n" } })
   eq(#said, 1, "a taken key is reported")
   eq(rhs_of("n"), "close", "the key the user set wins over a default")
-  keys, text = open()
+  text = select(2, open())
   eq(text:find("Next exercise", 1, true), nil, "no row for the action that lost its key")
 
   said = setup({ dashboard_keys = { prev_exercise = "q" } })
@@ -91,15 +91,15 @@ return function(H)
   eq(keys.q, true, "... and the default stays")
 
   setup({ dashboard_keys = { close = "\n" } })
-  keys, text = open()
+  text = select(2, open())
   ok(text:find("<NL>", 1, true), "a control character is shown by its name")
 
   -- the global key may be a list: all of it is bound, so all of it is shown
   setup({ dashboard_keys = {}, keymaps = { toggle_dashboard = { "<F5>", "<F6>" } } })
-  keys, text = open()
+  text = select(2, open())
   ok(text:find("<F5>, <F6>", 1, true), "the row names every global key")
   setup({})
-  keys, text = open()
+  text = select(2, open())
   eq(text:find("Toggle dashboard", 1, true), nil, "no row once the global keys are off again")
   dashboard.close()
 
