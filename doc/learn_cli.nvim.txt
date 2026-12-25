@@ -1,0 +1,37 @@
+*learn_cli.nvim.txt*   Command line exercises inside Neovim
+
+==============================================================================
+COMMANDS                                                  *learn_cli-commands*
+
+The commands are registered by require("learn_cli").setup().
+
+                                                          *:LearnCLIDashboard*
+:LearnCLIDashboard
+    Open or close the dashboard window.
+
+                                                               *:LearnCLINext*
+:LearnCLINext
+    Move to the next exercise of the current day.
+
+                                                               *:LearnCLIPrev*
+:LearnCLIPrev
+    Move to the previous exercise of the current day.
+
+                                                               *:LearnCLIInfo*
+:LearnCLIInfo
+    Show the current cycle, its description, and the day, iteration and
+    exercise position.
+
+                                                              *:LearnCLIReset*
+:LearnCLIReset
+    After a confirmation, go back to the first exercise of the first day of
+    the first iteration. Only the position is reset.
+
+                                                        *:LearnCLICreateCycle*
+:LearnCLICreateCycle {name} [path]
+    Create a cycle template in {path}/cycles/{name}; without [path] the
+    configured exercises_path is used. The template has three iterations of
+    seven days with placeholder exercises to be edited by hand. Files that
+    already exist are kept. <Tab> offers cycle_01 to cycle_03.
+
+ vim:tw=78:ts=8:ft=help:norl:
