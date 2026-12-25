@@ -144,15 +144,16 @@ end
 ---@param label string
 ---@param dir string
 ---@param effect string what fails when it cannot be written
+---@param create string|nil how a missing folder comes to be; nil: its absence is no problem
 ---@return "ok"|"missing"|"readonly"|"not_a_directory"
-local function check_folder(label, dir, effect)
+local function check_folder(label, dir, effect, create)
   local state = folder_state(dir)
   if state == "ok" then
     vim.health.ok(("%s is writable: %s"):format(label, dir))
+  elseif state == "missing" and create then
+    vim.health.warn(("%s does not exist yet: %s"):format(label, dir), { create })
   elseif state == "missing" then
-    vim.health.warn(("%s does not exist yet: %s"):format(label, dir), {
-      "It can be created: run :LearnCLICreateCycle cycle_01",
-    })
+    vim.health.info(("%s does not exist yet, it can be created: %s"):format(label, dir))
   elseif state == "readonly" then
     vim.health.warn(("%s is not writable: %s (%s)"):format(label, dir, effect))
   else
@@ -168,8 +169,12 @@ local function check_files(config)
     return -- reported with the configuration
   end
 
-  local state =
-    check_folder("exercises_path", config.exercises_path, ":LearnCLICreateCycle cannot write there")
+  local state = check_folder(
+    "exercises_path",
+    config.exercises_path,
+    ":LearnCLICreateCycle cannot write there",
+    "Run :LearnCLICreateCycle cycle_01"
+  )
   check_folder("data folder", vim.fn.stdpath("data"), "the progress file cannot be saved")
 
   -- setup() loads this cycle; without it the dashboard has nothing to show.
