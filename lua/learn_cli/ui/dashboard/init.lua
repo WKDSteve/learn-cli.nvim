@@ -40,17 +40,27 @@ validate_handles = function()
   is_open = win ~= nil
 end
 
+--- The global keys the dashboard toggle is really bound to: `keymaps` also takes a list.
+---@return string|nil
+local function toggle_keys()
+  local found = {}
+  for _, entry in ipairs(require('lib.nvim.bindings.keymap').registered('learn-cli')) do
+    if entry.name == 'toggle_dashboard' and entry.bound then
+      found[#found + 1] = entry.lhs
+    end
+  end
+  return #found > 0 and table.concat(found, ', ') or nil
+end
+
 --- The cheat-sheet rows: the keys as configured, a dropped key has no row.
 ---@return string[]
 keybinding_lines = function()
   local config = require('learn_cli.config')
-  local global = type(config.keymaps) == 'table' and config.keymaps or {}
-
   local rows = {
     { config.dashboard_keys.close, 'Close dashboard' },
     { config.dashboard_keys.next_exercise, 'Next exercise' },
     { config.dashboard_keys.prev_exercise, 'Previous exercise' },
-    { global.toggle_dashboard, 'Toggle dashboard' },
+    { toggle_keys(), 'Toggle dashboard' },
     { ':LearnCLIInfo', 'Show cycle info' },
     { ':LearnCLIReset', 'Reset progress' },
   }
@@ -59,6 +69,10 @@ keybinding_lines = function()
   for _, row in ipairs(rows) do
     local key, desc = row[1], row[2]
     if type(key) == 'string' then
+      -- A literal control character would break the line: show its name.
+      if key:find('%c') then
+        key = vim.fn.keytrans(vim.keycode(key))
+      end
       -- Padded by display width: a key may be longer than the column.
       local head = ' ' .. key .. string.rep(' ', math.max(1, 14 - vim.fn.strdisplaywidth(key))) .. '- ' .. desc
       lines[#lines + 1] = '│' .. head .. string.rep(' ', math.max(0, 57 - vim.fn.strdisplaywidth(head))) .. '│'

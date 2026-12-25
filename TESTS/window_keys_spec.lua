@@ -52,6 +52,57 @@ return function(H)
   eq(keys.q, true, "the wrong value leaves the default")
   dashboard.close()
 
+  -- two actions on one key: the one the user named keeps it, the other is reported and left unbound
+  local function rhs_of(lhs)
+    dashboard.close()
+    dashboard.open()
+    local map = vim.fn.maparg(lhs, "n", false, true)
+    dashboard.close()
+    local before, real = {}, vim.cmd
+    local closed, real_close = false, dashboard.close
+    vim.cmd = function(c)
+      before[#before + 1] = c
+    end
+    dashboard.close = function()
+      closed = true
+    end
+    map.callback()
+    vim.cmd, dashboard.close = real, real_close
+    return closed and "close" or before[1]
+  end
+
+  said = setup({ dashboard_keys = { close = "n" } })
+  eq(#said, 1, "a taken key is reported")
+  eq(rhs_of("n"), "close", "the key the user set wins over a default")
+  keys, text = open()
+  eq(text:find("Next exercise", 1, true), nil, "no row for the action that lost its key")
+
+  said = setup({ dashboard_keys = { prev_exercise = "q" } })
+  eq(#said, 1, "taking the default of close is reported")
+  eq(rhs_of("q"), "LearnCLIPrev", "... and the user's choice holds")
+
+  said = setup({ dashboard_keys = { next_exercise = "<C-n>", prev_exercise = "<c-n>" } })
+  eq(#said, 1, "two spellings of one key are one key")
+  eq(rhs_of("<C-n>"), "LearnCLINext", "the first in order keeps it")
+
+  said = setup({ dashboard_keys = { close = ("x"):rep(60) } })
+  eq(#said, 1, "a key too long to map is reported")
+  keys = open()
+  eq(keys.q, true, "... and the default stays")
+
+  setup({ dashboard_keys = { close = "\n" } })
+  keys, text = open()
+  ok(text:find("<NL>", 1, true), "a control character is shown by its name")
+
+  -- the global key may be a list: all of it is bound, so all of it is shown
+  setup({ dashboard_keys = {}, keymaps = { toggle_dashboard = { "<F5>", "<F6>" } } })
+  keys, text = open()
+  ok(text:find("<F5>, <F6>", 1, true), "the row names every global key")
+  setup({})
+  keys, text = open()
+  eq(text:find("Toggle dashboard", 1, true), nil, "no row once the global keys are off again")
+  dashboard.close()
+
   local function view_keys()
     view.buf = vim.api.nvim_create_buf(false, true)
     view.setup_keymaps()

@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `dashboard_keys` and `exercise_keys` in `setup()` set the keys inside the
   dashboard and the exercise view; `false` leaves a key unbound.
+  A key two actions ask for is bound once and reported; the dashboard lists
+  every global toggle key, also when `keymaps` gives a list.
 
 ### Planned Features
 
