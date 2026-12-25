@@ -3,33 +3,114 @@
 
 local M = {}
 
-local is_readable_file = require("lib.nvim.fs.is_readable_file")
+local read = require("lib.nvim.fs.read")
+local may_replace = require("lib.nvim.fs.may_replace")
 local fs_json = require("lib.nvim.fs.json")
+local json = require("lib.nvim.json")
+local strip_bom = require("lib.lua.strings.core").strip_bom
 
 local storage_file = vim.fn.stdpath("data") .. "/learn-cli-progress.json"
 
---- Lädt gespeicherten Fortschritt
+--- Warum das letzte Laden scheiterte. Solange das gilt, wird die Datei nicht ersetzt: was darin steht, ist nicht im
+--- Speicher und nirgends gesichert.
+---@type string|nil
+local blocked = nil
+
+--- Die zuletzt gemeldete Sicherung. `load` läuft bei jeder Abfrage, gemeldet wird einmal.
+---@type string|nil
+local told = nil
+
+--- Ergänzt, was in `data` fehlt. Alles andere bleibt, auch unbekannte Felder.
+---@param data table
+---@param defaults table
+---@return boolean ok # false: ein Feld hat einen falschen Typ und wurde ersetzt
+local function fill(data, defaults)
+  local ok = true
+  for key, default in pairs(defaults) do
+    local value = data[key]
+    if value == nil or value == vim.NIL then
+      data[key] = default
+    elseif type(value) ~= type(default) then
+      data[key] = default
+      ok = false
+    elseif type(default) == "table" then
+      ok = fill(value, default) and ok
+    end
+  end
+  return ok
+end
+
+---@param raw string
+---@return table|nil data
+---@return boolean whole # alles darin ist brauchbar
+local function decode(raw)
+  local data = json.decode((strip_bom(raw)))
+  if type(data) ~= "table" then
+    return nil, false
+  end
+  return data, fill(data, M.init_empty())
+end
+
+--- Ob die Datei ersetzt werden darf. Eine beschädigte wird dafür daneben gesichert (`<Datei>.corrupt`, `.corrupt.2`).
+---@return boolean safe
+---@return string|nil err
+local function secure()
+  local safe, backup, err = may_replace(storage_file, function(raw)
+    return (select(2, decode(raw)))
+  end)
+  if backup and backup ~= told then
+    told = backup
+    vim.notify(
+      ("Die Fortschrittsdatei ist beschädigt. Ihr Inhalt ist gesichert: %s"):format(backup),
+      vim.log.levels.WARN
+    )
+  end
+  return safe, err
+end
+
+--- Lädt gespeicherten Fortschritt. Eine beschädigte Datei wird daneben gesichert, dann beginnt er leer.
 ---@return table
 function M.load()
-  if not is_readable_file(storage_file) then
-    return M.init_empty()
+  local raw = read(storage_file)
+  local data, whole
+  if raw then
+    data, whole = decode(raw)
+  end
+  if whole then
+    blocked = nil
+    return data
   end
 
-  local data = fs_json.read(storage_file)
-  if not data then
-    return M.init_empty()
+  local safe, err = secure()
+  local reason = not safe and tostring(err) or nil
+  if reason and reason ~= blocked then
+    vim.notify(
+      ("Fortschritt nicht geladen, und er wird nicht gespeichert: %s"):format(reason),
+      vim.log.levels.ERROR
+    )
   end
-
-  return data
+  blocked = reason
+  return data or M.init_empty()
 end
 
 --- Speichert Fortschritt
 ---@param data table
+---@return boolean ok
 function M.save(data)
-  local ok, err = fs_json.write(storage_file, data)
-  if not ok then
-    vim.notify("Fehler beim Speichern des Fortschritts: " .. tostring(err), vim.log.levels.ERROR)
+  local err = blocked
+  if not err then
+    local safe, why = secure()
+    err = not safe and tostring(why) or nil
   end
+  if err then
+    vim.notify("Fortschritt nicht gespeichert: " .. err, vim.log.levels.ERROR)
+    return false
+  end
+  local ok, write_err = fs_json.write(storage_file, data)
+  if not ok then
+    vim.notify("Fehler beim Speichern des Fortschritts: " .. tostring(write_err), vim.log.levels.ERROR)
+  end
+  return ok
 end
 
 --- Initialisiert leeren Fortschritt
@@ -155,8 +236,10 @@ end
 
 --- Reset Progress (für Testing)
 function M.reset()
-  M.save(M.init_empty())
-  vim.notify("Progress wurde zurückgesetzt", vim.log.levels.INFO)
+  M.load() -- ob die Datei jetzt ersetzt werden darf
+  if M.save(M.init_empty()) then
+    vim.notify("Progress wurde zurückgesetzt", vim.log.levels.INFO)
+  end
 end
 
 return M
