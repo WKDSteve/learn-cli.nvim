@@ -29,8 +29,51 @@ M.dashboard_keys = vim.deepcopy(window_defaults.dashboard_keys)
 ---@type table<string, string|false>
 M.exercise_keys = vim.deepcopy(window_defaults.exercise_keys)
 
+--- The order in which the actions claim their keys.
+local window_order = {
+  dashboard_keys = { 'close', 'next_exercise', 'prev_exercise' },
+  exercise_keys = { 'refresh' },
+}
+
+--- Neovim refuses a longer left-hand side (MAXMAPLEN).
+local MAX_LHS = 50
+
+--- Can `lhs` be mapped at all?
+---@param lhs any
+---@return boolean
+local function is_key(lhs)
+  return type(lhs) == 'string' and lhs ~= '' and #vim.keycode(lhs) <= MAX_LHS
+end
+
+--- One key can only run one action: a key the user named wins over a default, the first in order
+--- over a later one. The other action is reported and left unbound.
+---@param option 'dashboard_keys'|'exercise_keys'
+---@param keys table<string, string|false>
+---@param named table<string, boolean> # the names whose key the user set
+---@param warn fun(msg: string)
+---@return nil
+local function drop_taken_keys(option, keys, named, warn)
+  local taken = {}
+  for _, by_user in ipairs({ true, false }) do
+    for _, name in ipairs(window_order[option]) do
+      local lhs = keys[name]
+      if lhs and (named[name] == true) == by_user then
+        -- One spelling per key: `<c-n>` and `<C-N>` are the same one.
+        local key = vim.fn.keytrans(vim.keycode(lhs))
+        if taken[key] then
+          warn(string.format('%s: "%s" is taken by %s, %s is left unbound', option, lhs, taken[key], name))
+          keys[name] = false
+        else
+          taken[key] = name
+        end
+      end
+    end
+  end
+end
+
 --- Apply `dashboard_keys` / `exercise_keys`: a string moves a key, `false` drops it (or all of them).
---- An unknown name or a value that is no key is reported and leaves the default.
+--- An unknown name or a value that is no key is reported and leaves the default, a key two actions
+--- ask for is reported and bound once.
 ---@param option 'dashboard_keys'|'exercise_keys'
 ---@param user any
 ---@return nil
@@ -45,6 +88,7 @@ local function set_window_keys(option, user)
 
   local defaults = window_defaults[option]
   local keys = vim.deepcopy(defaults)
+  local named = {}
 
   if user == false then
     for name in pairs(keys) do
@@ -54,8 +98,9 @@ local function set_window_keys(option, user)
     for name, lhs in pairs(user) do
       if defaults[name] == nil then
         warn(string.format('%s: unknown name "%s"', option, tostring(name)))
-      elseif lhs == false or (type(lhs) == 'string' and lhs ~= '') then
+      elseif lhs == false or is_key(lhs) then
         keys[name] = lhs
+        named[name] = true
       else
         warn(string.format('%s.%s must be a key or false', option, name))
       end
@@ -64,6 +109,7 @@ local function set_window_keys(option, user)
     warn(option .. ' must be a table or false')
   end
 
+  drop_taken_keys(option, keys, named, warn)
   M[option] = keys
 end
 

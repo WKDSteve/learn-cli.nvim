@@ -143,7 +143,8 @@ All three are configurable via `keymaps` in `setup()`.
 
 Inside the dashboard, `q` closes it and `n` / `p` step through the exercises.
 `dashboard_keys` moves these keys; `false` for one name (or for the whole table)
-leaves it unbound.
+leaves it unbound. A key two actions ask for is bound once (the one you named
+wins over a default) and reported.
 
 ## 📚 Creating Custom Exercises
 
