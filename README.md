@@ -144,6 +144,8 @@ See the [Usage Guide](docs/users/USAGE-GUIDE.md) for the generated file structur
 
 All three are configurable via `keymaps` in `setup()`.
 
+Every keymap, command and window key in one reference: [Bindings cheatsheet](docs/BINDINGS.md).
+
 Inside the dashboard, `q` closes it and `n` / `p` step through the exercises.
 `dashboard_keys` moves these keys; `false` for one name (or for the whole table)
 leaves it unbound. A key two actions ask for is bound once (the one you named
