@@ -48,6 +48,9 @@ An interactive learning platform for mastering CLI tools directly in Neovim. Pra
 Requires [lib.nvim](https://github.com/StefanBartl/lib.nvim) — used for
 notifications and state-file I/O.
 
+`:checkhealth learn_cli` reports whether Neovim, lib.nvim, the configuration and
+the exercises folder are in order.
+
 ### Using [lazy.nvim](https://github.com/folke/lazy.nvim)
 
 ```lua
