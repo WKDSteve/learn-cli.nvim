@@ -26,8 +26,8 @@ step to the next/previous exercise and refresh the view in place.
 ## Exercise navigation
 
 Steps `current_exercise` forward/backward within the loaded day's exercise
-list, wrapping notifications ("Exercise 2/4", or "Last/First exercise of
-the day" at the ends) and refreshing the dashboard if it's open.
+list (no wrap-around), with a notification ("Exercise 2/4", or "Last/First
+exercise of the day" at the ends) and a refresh of the dashboard if it's open.
 
 - **Module:** `state/init.lua` (`next_exercise`, `prev_exercise`)
 - **Usercmds:** `:LearnCLINext`, `:LearnCLIPrev`
@@ -69,11 +69,11 @@ with an `exercises.yaml` (two starter `grep`/`find` exercises) and four
 Exercises live under `opts.exercises_path/cycles/<cycle_name>/` as
 `metadata.yaml` (name, description, iterations, days, difficulty) plus
 per-day `exercises.yaml` files parsed by a minimal hand-rolled key-value
-YAML reader (`state/init.lua`'s `parse_yaml_simple` — no nesting, no lists,
-one `key: value` per line). Up to four `info_{a,b,c,d}.md` files per day
-supply the reading material shown alongside the exercises.
+reader (`loader.lua` — one `key: value` per line, no nested maps or lists).
+Up to four `info_{a,b,c,d}.md` files per day are loaded as reading
+material, but no window shows them yet.
 
-- **Module:** `state/init.lua`, `config/init.lua`
+- **Module:** `loader.lua`, `state/init.lua`, `config/init.lua`
   (`get_cycles_path`, `get_cycle_path`, `get_references_path`)
 - **Config:** `opts.exercises_path` (default
   `vim.fn.stdpath("config") .. "/exercises"`) — `setup()` warns if this

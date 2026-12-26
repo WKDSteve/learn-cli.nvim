@@ -1,6 +1,6 @@
 # 🎓 learn-cli.nvim
 
-An interactive learning platform for mastering CLI tools directly in Neovim. Practice commands with guided exercises, track your progress, and build muscle memory through spaced repetition.
+Work through your own CLI exercise cycles directly in Neovim: a dashboard shows the exercises of a day, stored as YAML and Markdown files on disk. Scoring, hints, progress tracking and spaced repetition are planned and not active yet.
 
 ## Table of content
 
@@ -33,20 +33,19 @@ An interactive learning platform for mastering CLI tools directly in Neovim. Pra
 
 ## ✨ Features
 
-- 🎯 **Structured Learning Paths**: Organized exercises in progressive cycles
-- 📊 **Progress Tracking**: Detailed statistics, scores, and mastery levels
-- ⏱️ **Adaptive Difficulty**: Target times adjust based on your performance
-- 💡 **Progressive Hints**: Get help when stuck (with minimal score penalty)
-- 🏆 **Score & Ranking**: Performance-based scoring with best time/score tracking
-- 📁 **Exercise Files**: Practice with real files attached to each exercise
-- 📚 **References**: Built-in documentation and learning resources
-- 💾 **State Persistence**: Your progress is automatically saved
-- 🔧 **Fully Customizable**: Add your own exercises, cycles, and configurations
+- 🎯 **Cycles**: exercises organised in iterations and days
+- 🖥️ **Dashboard**: the current cycle, day and exercise; step through the exercises
+- 📁 **Template generator**: scaffolds a cycle with exercises, info files and command references
+- 🔧 **Customizable**: your own exercises, cycles and keys
+
+Not active yet (code exists, no command reaches it): scoring, mastery levels, hints, adaptive
+target times, exercise files and saved progress. [docs/FEATURES.md](docs/FEATURES.md) describes
+what works.
 
 ## 📦 Installation
 
 Requires [lib.nvim](https://github.com/StefanBartl/lib.nvim) — used for
-notifications and state-file I/O.
+reading and creating files, the keymaps and the reset dialog.
 
 `:checkhealth learn_cli` reports whether Neovim, lib.nvim, the configuration and
 the exercises folder are in order.
@@ -83,7 +82,7 @@ use {
 2. Create your first cycle: `:LearnCLICreateCycle cycle_01`
 3. Run `:LearnCLIDashboard` to open the dashboard
 4. Navigate exercises with `:LearnCLINext` / `:LearnCLIPrev`
-5. Track your progress over time (see the full [Usage Guide](docs/users/USAGE-GUIDE.md))
+5. See the [Usage Guide](docs/users/USAGE-GUIDE.md) for the file layout
 
 ## ⚙️ Configuration
 
@@ -131,7 +130,7 @@ require('learn_cli').setup({
 | `:LearnCLINext` | Move to the next exercise |
 | `:LearnCLIPrev` | Move to the previous exercise |
 | `:LearnCLIInfo` | Show current cycle information |
-| `:LearnCLIReset` | Reset all progress (requires confirmation) |
+| `:LearnCLIReset` | Go back to the first exercise of the first day (asks first) |
 | `:LearnCLICreateCycle <name> [path]` | Generate a new cycle template with full directory structure |
 
 See the [Usage Guide](docs/users/USAGE-GUIDE.md) for the generated file structure and programmatic API (`get_progress()`, `open_dashboard()`, `create_cycle()`).
@@ -169,7 +168,7 @@ exercises:
     solution: "grep -rn 'pattern' /path"
 ```
 
-Learning material for a day goes into `info_a.md` through `info_d.md` in the same folder, and command references into `references/commands/<command>.md`.
+Each exercise is read as one `key: value` per line; nested lists such as `hints:` are not read yet. Learning material for a day goes into `info_a.md` through `info_d.md` in the same folder, and command references into `references/commands/<command>.md`; no window shows either of them yet.
 
 ## 🔄 Creating Cycles
 
@@ -189,6 +188,8 @@ Then edit the generated `metadata.yaml` (name, description, iterations, days, to
 
 ## 📊 Scoring System
 
+> Planned, not active: no command starts an exercise or records a score yet.
+
 Your score for each exercise is calculated based on:
 
 1. **Base Score**: 100 points (default)
@@ -204,6 +205,8 @@ Your score for each exercise is calculated based on:
 
 ## 🎯 Difficulty Progression
 
+> Planned, not active.
+
 Exercises are tagged with difficulty levels:
 
 - 🟢 **Beginner**: Basic commands and simple flags
@@ -217,7 +220,7 @@ The plugin suggests difficulty progression based on your mastery level:
 
 ## 🧠 Learning Principles
 
-This plugin incorporates proven learning techniques:
+> Planned, not active: these describe where the plugin is meant to go.
 
 ### Spaced Repetition
 - Revisit exercises after intervals
@@ -241,11 +244,8 @@ This plugin incorporates proven learning techniques:
 
 ## 🔍 Built-in Exercises
 
-The plugin comes with exercises for:
-
-- **grep**: Text search and pattern matching
-- **sed**: Stream editing and text transformation
-- *(More coming soon!)*
+None are loaded: create a cycle with `:LearnCLICreateCycle` and edit its files. A first set of
+`grep` exercises lies in `lua/learn_cli/data/exercises/`, not yet used by the plugin.
 
 ## 🤝 Contributing
 

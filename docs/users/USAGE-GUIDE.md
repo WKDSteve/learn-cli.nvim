@@ -5,9 +5,8 @@ Interactive CLI command learning plugin for Neovim.
 ## Features
 
 - 📚 Structured learning cycles with exercises
-- 📈 Progress tracking through days and iterations
-- 🎯 Exercise hints and solutions
-- 📝 Integrated learning material
+- 📈 Position in the cycle: day, iteration and exercise (not saved between sessions)
+- 📝 Exercise, info and reference files (hints, solutions and info files are not shown yet)
 - ⚡ Template generator for new cycles
 - 🎨 Clean dashboard interface
 
@@ -17,7 +16,8 @@ Interactive CLI command learning plugin for Neovim.
 
 ```lua
 {
-  'lavalue/learn-cli.nvim',
+  'StefanBartl/learn-cli.nvim',
+  dependencies = { 'StefanBartl/lib.nvim' },
   config = function()
     require('learn_cli').setup({
       exercises_path = vim.fn.stdpath('config') .. '/exercises',
@@ -31,7 +31,8 @@ Interactive CLI command learning plugin for Neovim.
 
 ```lua
 use {
-  'lavalue/learn-cli.nvim',
+  'StefanBartl/learn-cli.nvim',
+  requires = { 'StefanBartl/lib.nvim' },
   config = function()
     require('learn_cli').setup()
   end
@@ -86,7 +87,7 @@ require('learn_cli').setup({
 | `:LearnCLINext` | Next exercise |
 | `:LearnCLIPrev` | Previous exercise |
 | `:LearnCLIInfo` | Show cycle information |
-| `:LearnCLIReset` | Reset progress (with confirmation) |
+| `:LearnCLIReset` | Back to the first exercise of the first day (with confirmation) |
 | `:LearnCLICreateCycle <name> [path]` | Create new cycle template |
 
 ## File Structure
@@ -153,15 +154,15 @@ exercises:
    ```
 
 2. Edit `metadata.yaml` to customize:
-   - Number of iterations
-   - Days per iteration
-   - Topics covered
+   - Name, description and difficulty (shown on the dashboard)
+   - Number of iterations and days per iteration
+   - Topics covered (not read yet)
 
 3. Customize exercises in `exercises.yaml` files
 
 4. Write learning material in `info_*.md` files
 
-5. Add command references in `references/commands/`
+5. Add command references in `references/commands/` (no window opens them yet)
 
 ## Programmatic Usage
 

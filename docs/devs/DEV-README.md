@@ -50,34 +50,36 @@ learn-cli.nvim/
 │   ├── @types/           # Type definitions (for LSP)
 │   │   └── init.lua
 │   ├── config/           # Configuration management
-│   │   ├── defaults.lua  # Default configuration values
-│   │   └── init.lua      # Config manager with validation
-│   ├── core/             # Core business logic
-│   │   ├── exercise.lua  # Exercise execution engine
-│   │   ├── cycle.lua     # Cycle management
-│   │   ├── scoring.lua   # Score calculation algorithms
-│   │   └── timer.lua     # Time tracking and warnings
-│   ├── data/             # Data layer
+│   │   ├── defaults.lua  # Older default table (not used by config/init.lua)
+│   │   └── init.lua      # Options, their defaults and validation
+│   ├── core/             # Not wired to any command yet
+│   │   ├── cycle_manager.lua
+│   │   ├── exercise_runner.lua
+│   │   ├── scorer.lua
+│   │   └── scoring.lua
+│   ├── data/             # Not wired yet
 │   │   ├── persistence.lua  # Save/load state
-│   │   └── exercises/       # Exercise definitions
-│   │       ├── grep.lua
-│   │       ├── sed.lua
-│   │       └── ...
-│   ├── state/            # State management
-│   │   └── init.lua      # Centralized state with getters/setters
-│   ├── ui/               # User interface components
+│   │   └── exercises/
+│   │       └── grep.lua
+│   ├── state/
+│   │   ├── init.lua      # Current cycle, day and exercise
+│   │   └── progress.lua  # Progress file (used by cycle_manager only)
+│   ├── ui/
 │   │   ├── dashboard/
 │   │   │   └── init.lua  # Main dashboard UI
-│   │   ├── exercise_view/
-│   │   │   └── init.lua  # Exercise interaction UI
-│   │   └── common/
-│   │       └── init.lua  # Shared UI utilities
+│   │   ├── exercise_view.lua  # Not opened by any command yet
+│   │   └── info_reader.lua    # Not opened by any command yet
 │   ├── user_actions/     # User-facing actions
 │   │   ├── commands.lua  # Ex commands
 │   │   └── keymaps.lua   # Keymap setup
+│   ├── utils/            # notify, yaml_parser
+│   ├── health.lua        # :checkhealth learn_cli
+│   ├── loader.lua        # Reads metadata, exercises and info files
+│   ├── template_generator.lua
 │   └── init.lua          # Main plugin entry point
 ├── plugin/
 │   └── learn_cli.lua     # Plugin bootstrap
+├── TESTS/                # Specs, run by scripts/test.sh
 ├── doc/
 │   └── learn_cli.nvim.txt # Vim help documentation
 └── docs/
@@ -106,7 +108,6 @@ Following the architecture guidelines from `Arch&Coding-Regeln.md`:
 #### 3. State Management
 - Centralized in `state/init.lua`
 - Getter/Setter pattern prevents direct access
-- Snapshot/Restore for testing and undo
 - UI state separate from data state
 
 #### 4. Performance
@@ -276,7 +277,9 @@ local scoring = require("learn_cli.core.scoring")
 
 ### Adding a New Exercise
 
-Create a file in `lua/learn_cli/data/exercises/`:
+The running plugin reads exercises from the YAML files of a cycle (see the
+[Usage Guide](../users/USAGE-GUIDE.md)). The Lua definitions in
+`lua/learn_cli/data/exercises/` are a draft of the planned format and are not loaded yet:
 
 ```lua
 ---@module 'learn_cli.data.exercises.mycommand'
@@ -316,16 +319,6 @@ Task description here...
 return exercises
 ```
 
-Load it in `init.lua`:
-
-```lua
-local ok, mycommand_exercises = pcall(require, "learn_cli.data.exercises.mycommand")
-if ok and mycommand_exercises then
-  for _, exercise in ipairs(mycommand_exercises) do
-    state.register_exercise(exercise)
-  end
-end
-```
 
 ### Adding a New UI Component
 
@@ -420,15 +413,19 @@ Use `:checkhealth learn_cli` to verify installation:
 :checkhealth learn_cli
 ```
 
-### Unit Testing (Future)
+### Specs
 
-We plan to add:
-- `plenary.nvim` test harness
-- Property-based tests for scoring
-- State management tests
-- UI component tests
+The specs live in `TESTS/` (configuration in `.testing.lua`) and run with
+[testing.nvim](https://github.com/WKDSteve/testing.nvim):
+
+```bash
+scripts/test.sh
+```
 
 ## 📊 State Schema
+
+The structures below belong to the planned scoring and persistence; the running plugin
+keeps only the current cycle, iteration, day and exercise.
 
 ### Exercise Progress Structure
 

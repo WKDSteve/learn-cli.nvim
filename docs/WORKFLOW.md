@@ -31,14 +31,14 @@ day as a starting skeleton, not real content.
 
 ## The YAML parser is intentionally naive — know its limits before authoring content
 
-`state.lua`'s `parse_yaml_simple` is a one-line-at-a-time `key: value`
-matcher, not a real YAML parser: no nested maps, no YAML lists (the
-`hints:` block style you'll see in real YAML tooling won't parse here),
-and quoted values only get their outer `"`/`'` stripped. Writing
-multi-line hint text or nested structure into `exercises.yaml` by hand
-will silently produce a exercise record missing those fields rather than
-an error — check `:LearnCLIInfo` / the dashboard's exercise panel after
-editing to confirm the fields you expect actually loaded.
+The reader in `lua/learn_cli/loader.lua` is a one-line-at-a-time `key: value`
+matcher, not a real YAML parser: no nested maps and no nested lists (the
+`hints:` block you'll see in the generated template is not read). Quoted
+values and trailing `# comments` are handled, multi-line text is not.
+Writing multi-line hint text or nested structure into `exercises.yaml` by
+hand will silently produce an exercise record missing those fields rather
+than an error — check the dashboard's exercise panel after editing to
+confirm the fields you expect actually loaded.
 
 ## Dashboard `n`/`p` vs. `:LearnCLINext`/`:LearnCLIPrev` — same command, two entry points
 
@@ -62,7 +62,7 @@ currently does.
 
 ## Multiple cycles: no `:Session`-style switcher
 
-There is no `:LearnCLISetCycle` command exposed anywhere — `state.lua`
+There is no `:LearnCLISetCycle` command exposed anywhere — `state/init.lua`
 does expose `M.set_cycle(name)` at the Lua level, but nothing in
 `user_actions/commands.lua` calls it. Switching cycles today means calling
 `require('learn_cli.state').set_cycle("cycle_02")` yourself from a
