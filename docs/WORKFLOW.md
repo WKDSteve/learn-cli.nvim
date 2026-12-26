@@ -68,15 +68,3 @@ does expose `M.set_cycle(name)` at the Lua level, but nothing in
 `require('learn_cli.state').set_cycle("cycle_02")` yourself from a
 keymap or `:lua`, after scaffolding it with `:LearnCLICreateCycle
 cycle_02`.
-
-## README vs. reality
-
-The top-level `README.md` documents a considerably larger plugin —
-`:LearnCliStart`, `:LearnCliStats`, `:LearnCliExport`/`Import`, a
-terminal-integrated exercise view, spaced-repetition scheduling — none of
-which exist in the current `lua/` tree under those names (the real
-commands are `LearnCLIDashboard`/`Next`/`Prev`/`Info`/`Reset`/
-`CreateCycle`). Treat the README's feature list and command table as the
-design target described in `docs/padagogical-concept.md`, not as what
-`require('learn_cli').setup()` gives you today; `docs/FEATURES.md` and this
-file describe the plugin as it actually runs.

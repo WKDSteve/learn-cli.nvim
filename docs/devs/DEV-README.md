@@ -530,7 +530,7 @@ end))
 1. Fork the repository
 2. Create a feature branch
 3. Follow code style guidelines
-4. Add tests (when framework is ready)
+4. Add tests (`TESTS/`)
 5. Update documentation
 6. Submit pull request
 
