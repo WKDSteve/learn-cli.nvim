@@ -34,4 +34,50 @@ The commands are registered by require("learn_cli").setup().
     seven days with placeholder exercises to be edited by hand. Files that
     already exist are kept. <Tab> offers cycle_01 to cycle_03.
 
+==============================================================================
+CONFIGURATION                                               *learn_cli-config*
+
+Neovim 0.11 or newer and lib.nvim are required. All options of setup(), with their defaults: >lua
+
+  require("learn_cli").setup({
+    exercises_path = vim.fn.stdpath("config") .. "/exercises",
+    auto_open_dashboard = false,
+    notify_level = vim.log.levels.INFO,
+    keymaps = {                        -- global keys
+      toggle_dashboard = "<leader>ld",
+      next_exercise = "<leader>ln",
+      prev_exercise = "<leader>lp",
+    },
+    dashboard_keys = {                 -- keys in the dashboard window
+      close = "q",
+      next_exercise = "n",
+      prev_exercise = "p",
+    },
+    exercise_keys = { refresh = "r" }, -- keys in the exercise view
+  })
+<
+`false` for one name leaves that key unbound; `false` instead of one of the
+three key tables drops all of its keys.
+
+==============================================================================
+LUA API                                                        *learn_cli-api*
+
+require("learn_cli") offers, besides setup():
+
+get_progress()                                      *learn_cli.get_progress()*
+    The current position: day, iteration and exercise, each with its total.
+
+open_dashboard()                                  *learn_cli.open_dashboard()*
+    Open the dashboard window.
+
+create_cycle({name}, {path})                        *learn_cli.create_cycle()*
+    Create a cycle template like |:LearnCLICreateCycle|; {path} is optional.
+    Returns a success flag and, on failure, the error.
+
+==============================================================================
+HEALTH                                                      *learn_cli-health*
+
+`:checkhealth learn_cli` reports on Neovim, lib.nvim, the configuration and the
+exercises folder.
+
  vim:tw=78:ts=8:ft=help:norl:
