@@ -33,7 +33,11 @@ function M.setup()
       local dashboard = require('learn_cli.ui.dashboard')
       dashboard.refresh()
     else
-      vim.notify('Last exercise of the day', vim.log.levels.INFO, { title = 'Learn CLI' })
+      if state.get_current_exercise() then
+        vim.notify('Last exercise of the day', vim.log.levels.INFO, { title = 'Learn CLI' })
+      else
+        vim.notify('No exercise loaded', vim.log.levels.WARN, { title = 'Learn CLI' })
+      end
     end
   end, {
     desc = 'Move to next exercise'
@@ -55,7 +59,11 @@ function M.setup()
       local dashboard = require('learn_cli.ui.dashboard')
       dashboard.refresh()
     else
-      vim.notify('First exercise of the day', vim.log.levels.INFO, { title = 'Learn CLI' })
+      if state.get_current_exercise() then
+        vim.notify('First exercise of the day', vim.log.levels.INFO, { title = 'Learn CLI' })
+      else
+        vim.notify('No exercise loaded', vim.log.levels.WARN, { title = 'Learn CLI' })
+      end
     end
   end, {
     desc = 'Move to previous exercise'
