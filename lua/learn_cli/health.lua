@@ -180,11 +180,18 @@ local function check_files(config)
   -- setup() loads this cycle; without it the dashboard has nothing to show.
   if state == "ok" then
     local first = config.get_cycle_path("cycle_01") .. "/iteration_1/day_01/exercises.yaml"
-    if vim.fn.filereadable(first) == 1 then
+    local usable = vim.fn.filereadable(first) == 1
+    local why = "cannot be read"
+    -- A readable file may still hold nothing to load. Without lib.nvim (reported above) it is not parsed.
+    if usable and pcall(require, "lib.nvim.fs.read") then
+      local exercises, err = require("learn_cli.loader").load_exercises("cycle_01", 1, 1)
+      usable, why = exercises ~= nil, tostring(err)
+    end
+    if usable then
       vim.health.ok("cycle_01 has exercises for its first day")
     else
-      vim.health.warn("no exercises to load: " .. first .. " cannot be read", {
-        "Run :LearnCLICreateCycle cycle_01",
+      vim.health.warn(("no exercises to load: %s (%s)"):format(first, why), {
+        "Run :LearnCLICreateCycle cycle_01, or add exercises to the file",
       })
     end
   end
