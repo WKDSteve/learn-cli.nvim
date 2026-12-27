@@ -20,6 +20,8 @@ local function safe_read_file(filepath)
   if not content then
     return nil, err
   end
+  -- Windows editors may write a BOM; it would hide the key or the `-` of the first line.
+  content = require('lib.lua.strings.core').strip_bom(content)
   if content == '' then
     return nil, string.format('Empty file: %s', filepath)
   end
