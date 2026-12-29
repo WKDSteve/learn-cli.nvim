@@ -135,10 +135,9 @@ function M.setup_keymaps()
 end
 
 --- Zeigt Errors
----@param state table
+---@param _state table
 ---@param errors string[]
----@diagnostic disable-next-line: unused-local
-function M.show_errors(state, errors)
+function M.show_errors(_state, errors)
   local lines = {"", "  ❌ ERRORS:", ""}
 
   for _, err in ipairs(errors) do
@@ -156,10 +155,9 @@ function M.show_errors(state, errors)
 end
 
 --- Zeigt Success
----@param state table
+---@param _state table
 ---@param score table
----@diagnostic disable-next-line: unused-local
-function M.show_success(state, score)
+function M.show_success(_state, score)
   local lines = {
     "",
     "  " .. string.rep("═", 50),
@@ -194,10 +192,9 @@ function M.show_success(state, score)
 end
 
 --- Zeigt Hint
----@param state table
+---@param _state table
 ---@param hint table
----@diagnostic disable-next-line: unused-local
-function M.show_hint(state, hint)
+function M.show_hint(_state, hint)
   local lines = {
     "",
     "  " .. string.rep("─", 50),

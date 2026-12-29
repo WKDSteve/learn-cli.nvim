@@ -43,3 +43,5 @@ function M.close()
   M.win = nil
   M.buf = nil
 end
+
+return M
